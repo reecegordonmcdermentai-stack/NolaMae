@@ -10,9 +10,9 @@ export default function DateGroupExample() {
   return (
     <div className="max-w-md mx-auto p-4">
       <DateGroup
-        date="14 Dec"
+        date="Today"
         entries={entries}
-        onDeleteClick={(id) => console.log("Delete clicked:", id)}
+        onDelete={(id) => console.log("Delete entry:", id)}
       />
     </div>
   );

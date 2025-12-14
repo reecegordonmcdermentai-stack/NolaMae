@@ -4,10 +4,10 @@ import EntryCard, { type Entry } from "./EntryCard";
 interface DateGroupProps {
   date: string;
   entries: Entry[];
-  onDeleteClick: (id: string) => void;
+  onDelete: (id: string) => void;
 }
 
-export default function DateGroup({ date, entries, onDeleteClick }: DateGroupProps) {
+export default function DateGroup({ date, entries, onDelete }: DateGroupProps) {
   return (
     <Card className="p-4 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm">
       <h3 
@@ -21,7 +21,7 @@ export default function DateGroup({ date, entries, onDeleteClick }: DateGroupPro
           <EntryCard 
             key={entry.id} 
             entry={entry} 
-            onDeleteClick={onDeleteClick}
+            onDelete={onDelete}
           />
         ))}
       </div>

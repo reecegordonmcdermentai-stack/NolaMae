@@ -12,7 +12,7 @@ export default function EntryCardExample() {
         <EntryCard
           key={entry.id}
           entry={entry}
-          onDeleteClick={(id) => console.log("Delete clicked:", id)}
+          onDelete={(id) => console.log("Delete entry:", id)}
         />
       ))}
     </div>

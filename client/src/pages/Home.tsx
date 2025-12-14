@@ -2,17 +2,39 @@ import { useState, useEffect } from "react";
 import ActionButton from "@/components/ActionButton";
 import TodaySummary from "@/components/TodaySummary";
 import DateGroup from "@/components/DateGroup";
-import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
 import { type Entry } from "@/components/EntryCard";
 
 const STORAGE_KEY = "nolas-tracker-entries";
 
-function formatDateKey(timestamp: number): string {
+function formatDateLabel(timestamp: number): string {
   const date = new Date(timestamp);
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  const isToday =
+    date.getDate() === today.getDate() &&
+    date.getMonth() === today.getMonth() &&
+    date.getFullYear() === today.getFullYear();
+
+  const isYesterday =
+    date.getDate() === yesterday.getDate() &&
+    date.getMonth() === yesterday.getMonth() &&
+    date.getFullYear() === yesterday.getFullYear();
+
+  if (isToday) return "Today";
+  if (isYesterday) return "Yesterday";
+
   return date.toLocaleDateString("en-GB", {
-    day: "2-digit",
+    weekday: "short",
+    day: "numeric",
     month: "short",
   });
+}
+
+function getDateKey(timestamp: number): string {
+  const date = new Date(timestamp);
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 }
 
 function isToday(timestamp: number): boolean {
@@ -27,7 +49,6 @@ function isToday(timestamp: number): boolean {
 
 export default function Home() {
   const [entries, setEntries] = useState<Entry[]>([]);
-  const [deleteId, setDeleteId] = useState<string | null>(null);
 
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -55,25 +76,27 @@ export default function Home() {
 
   const deleteEntry = (id: string) => {
     setEntries((prev) => prev.filter((e) => e.id !== id));
-    setDeleteId(null);
   };
 
   const todaysEntries = entries.filter((e) => isToday(e.timestamp));
   const bottleCount = todaysEntries.filter((e) => e.type === "bottle").length;
   const nappyCount = todaysEntries.filter((e) => e.type === "nappy").length;
 
-  const groupedEntries = entries.reduce<Record<string, Entry[]>>((acc, entry) => {
-    const dateKey = formatDateKey(entry.timestamp);
+  const groupedEntries = entries.reduce<Record<string, { label: string; entries: Entry[] }>>((acc, entry) => {
+    const dateKey = getDateKey(entry.timestamp);
     if (!acc[dateKey]) {
-      acc[dateKey] = [];
+      acc[dateKey] = {
+        label: formatDateLabel(entry.timestamp),
+        entries: [],
+      };
     }
-    acc[dateKey].push(entry);
+    acc[dateKey].entries.push(entry);
     return acc;
   }, {});
 
-  const sortedDates = Object.keys(groupedEntries).sort((a, b) => {
-    const dateA = groupedEntries[a][0].timestamp;
-    const dateB = groupedEntries[b][0].timestamp;
+  const sortedDateKeys = Object.keys(groupedEntries).sort((a, b) => {
+    const dateA = groupedEntries[a].entries[0].timestamp;
+    const dateB = groupedEntries[b].entries[0].timestamp;
     return dateB - dateA;
   });
 
@@ -97,16 +120,20 @@ export default function Home() {
           <ActionButton type="nappy" onClick={() => addEntry("nappy")} />
         </div>
 
-        <TodaySummary bottleCount={bottleCount} nappyCount={nappyCount} />
+        <TodaySummary 
+          bottleCount={bottleCount} 
+          nappyCount={nappyCount} 
+          entries={entries}
+        />
 
-        {sortedDates.length > 0 ? (
+        {sortedDateKeys.length > 0 ? (
           <div className="space-y-4">
-            {sortedDates.map((date) => (
+            {sortedDateKeys.map((dateKey) => (
               <DateGroup
-                key={date}
-                date={date}
-                entries={groupedEntries[date]}
-                onDeleteClick={(id) => setDeleteId(id)}
+                key={dateKey}
+                date={groupedEntries[dateKey].label}
+                entries={groupedEntries[dateKey].entries}
+                onDelete={deleteEntry}
               />
             ))}
           </div>
@@ -116,12 +143,6 @@ export default function Home() {
             <p className="text-sm mt-1">Tap a button above to start tracking</p>
           </div>
         )}
-
-        <DeleteConfirmDialog
-          open={deleteId !== null}
-          onConfirm={() => deleteId && deleteEntry(deleteId)}
-          onCancel={() => setDeleteId(null)}
-        />
       </div>
     </div>
   );
