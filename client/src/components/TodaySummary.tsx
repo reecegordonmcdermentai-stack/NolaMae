@@ -18,13 +18,16 @@ function formatTimeSince(timestamp: number | null): string {
   const hours = Math.floor(minutes / 60);
   const remainingMinutes = minutes % 60;
   
-  if (hours > 0) {
-    return `${hours}h ${remainingMinutes}m ago`;
+  if (minutes < 1) {
+    return "Just now";
   }
-  if (minutes > 0) {
+  if (hours === 0) {
     return `${minutes}m ago`;
   }
-  return "Just now";
+  if (remainingMinutes === 0) {
+    return `${hours}h ago`;
+  }
+  return `${hours}h ${remainingMinutes}m ago`;
 }
 
 function isToday(timestamp: number): boolean {
@@ -37,7 +40,7 @@ function isToday(timestamp: number): boolean {
   );
 }
 
-export default function TodaySummary({ bottleCount, nappyCount, entries }: TodaySummaryProps) {
+export default function TodaySummary({ bottleCount, nappyCount, entries = [] }: TodaySummaryProps) {
   const [, setTick] = useState(0);
   
   useEffect(() => {

@@ -48,11 +48,16 @@ export default function EntryCard({ entry, onDelete }: EntryCardProps) {
         )}
       </div>
       
-      <div className="flex items-center gap-2 flex-1">
-        <Clock className="w-4 h-4 text-gray-400" />
-        <span className="text-base font-medium text-gray-700 dark:text-gray-200">
-          {formattedTime}
+      <div className="flex flex-col flex-1 min-w-0">
+        <span className={`text-sm font-medium ${isBottle ? "text-blue-700 dark:text-blue-300" : "text-amber-700 dark:text-amber-300"}`}>
+          {isBottle ? "Bottle" : "Nappy"}
         </span>
+        <div className="flex items-center gap-1.5">
+          <Clock className="w-3.5 h-3.5 text-gray-400" />
+          <span className="text-sm text-gray-600 dark:text-gray-300">
+            {formattedTime}
+          </span>
+        </div>
       </div>
       
       {showConfirm ? (

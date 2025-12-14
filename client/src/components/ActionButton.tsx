@@ -6,12 +6,19 @@ interface ActionButtonProps {
   onClick: () => void;
 }
 
+function triggerHaptic() {
+  if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+    navigator.vibrate(50);
+  }
+}
+
 export default function ActionButton({ type, onClick }: ActionButtonProps) {
   const [showSuccess, setShowSuccess] = useState(false);
   const [isPressed, setIsPressed] = useState(false);
   const isBottle = type === "bottle";
   
   const handleClick = () => {
+    triggerHaptic();
     onClick();
     setShowSuccess(true);
     setTimeout(() => setShowSuccess(false), 800);
