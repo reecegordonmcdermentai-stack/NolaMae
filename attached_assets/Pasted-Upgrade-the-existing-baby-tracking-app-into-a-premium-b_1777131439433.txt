@@ -1,0 +1,159 @@
+Upgrade the existing baby tracking app into a premium, beautifully designed, mobile-first family care app.
+
+Important: this is not a generic dashboard reskin. Rework the visual system, theme, layout feel, and component styling so the app feels like a high-end baby/lifestyle product.
+
+Target aesthetic:
+Blend:
+1. Mamas & Papas premium baby market feel
+2. Singapore modernism
+3. Italian luxury warmth
+4. French editorial intention
+
+Translate those references into UI design as follows:
+
+- Singapore modernism = clean structure, elegant restraint, airy spacing, calm intelligence, minimal clutter
+- Italian luxury = tactile warmth, soft neutrals, material-inspired tones, subtle richness, rounded forms
+- French intention = disciplined typography, understated elegance, refined hierarchy, everything intentional and well-composed
+
+Current issue:
+The existing app feels too dark, neon, and dashboard-like. It currently reads more like fintech or a productivity app than a premium family care app.
+
+Redesign goals:
+- Create a warm luxury baby-care feel
+- Keep the product simple and practical
+- Make it feel emotionally safe, premium, and family-friendly
+- Preserve usability and clear action hierarchy
+- Mobile-first, but also polished on desktop
+
+Theme direction:
+Use a light warm theme instead of the current dark theme.
+
+Colour palette:
+Base neutrals:
+- Warm Ivory: #F7F3EE
+- Soft Milk: #FBF8F4
+- Oat: #EDE4D8
+- Stone: #D8CDC1
+
+Text:
+- Espresso: #3A312C
+- Warm Graphite: #514740
+
+Accents:
+- Powder Blue: #DCE8F3
+- Dusty Rose: #E8D7D4
+- Sage Mist: #DCE4DA
+- Buttercream: #F3E7C8
+- Apricot Sand: #EBC9AD
+- Lavender Haze: #E7E1F0
+
+Luxury accent (very sparing):
+- Soft Champagne: #C7B08A
+
+Functional colour mapping:
+- Bottle = powder blue
+- Nappy = apricot sand / warm peach
+- Notes = lavender haze
+- Reminder / due soon = sage + buttercream + soft champagne accents
+- Delete / destructive = muted terracotta, not bright red
+
+Visual rules:
+- Remove harsh gradients and neon glow
+- Use soft tonal surfaces instead
+- Use subtle shadows, gentle borders, and soft layering
+- Rounded cards and pill shapes
+- Spacious layout
+- Avoid childish design
+- Avoid cartoon baby aesthetics
+- Avoid loud startup UI energy
+- Avoid overdesigned glassmorphism or overly glossy effects
+
+Typography:
+Use a premium clean sans serif for most UI:
+- Inter, Manrope, or Plus Jakarta Sans
+
+Optional:
+Use a restrained editorial serif only for hero headings / baby name if it looks elegant:
+- Cormorant Garamond, DM Serif Display, or Instrument Serif
+
+Do not overuse the serif.
+
+UI structure:
+1. Hero / status area
+- Replace the current top header with a beautiful hero section
+- Show baby/tracker name prominently, e.g. “Nola Care”
+- Show shared family code underneath
+- Show current status in a refined way:
+  - Recently fed
+  - Due soon
+  - Bottle may be due
+- Show “Last bottle X minutes ago”
+- Include subtle shared family cues (e.g. participant initials or invite badge)
+
+2. Primary actions
+Create three elegant action cards/buttons:
+- Log bottle
+- Log nappy
+- Add note
+
+Each action card should:
+- have a soft tinted background
+- include a refined icon container
+- have a clear title and subtle helper text
+- have a plus action on the right in a soft circular button
+- feel premium and tactile, not loud
+
+3. Summary section
+Redesign the summary cards so they feel less like KPI dashboard widgets and more like elegant daily summary tiles.
+
+Show:
+- Bottles today
+- Nappies today
+- latest timing info
+
+Use calmer typography and spacing.
+
+4. Timeline
+Redesign the activity log / timeline:
+- warmer card styling
+- soft separators
+- show icon, event title, time, and who logged it
+- preserve delete functionality but make it subtle
+- allow section headings such as “Today”
+- overall feel should be calm and clear
+
+5. Notes
+Make the note card and note entries feel elegant and integrated rather than like an afterthought.
+
+Copy tone:
+Use warm, calm, premium microcopy.
+Examples:
+- “Log bottle”
+- “Log nappy change”
+- “Add a care note”
+- “Last bottle 4 minutes ago”
+- “Bottle may be due soon”
+- “Nothing logged yet today”
+
+Avoid robotic or overly technical wording.
+
+Interaction design:
+- Add subtle hover/tap states
+- Add gentle transitions
+- Keep interactions responsive and smooth
+- Use micro-animations sparingly and elegantly
+
+Spacing and layout:
+- Increase whitespace significantly
+- Use a centred mobile app container on desktop
+- Max width around 430–500px
+- Ensure the app feels like a polished product, not just a prototype
+
+Brand feel:
+This app should feel like a premium baby/lifestyle brand crossed with a calm modern wellness tool.
+
+Final benchmark:
+If someone saw the finished app, it should feel closer to a luxury family care product than a dashboard.
+It should feel emotionally warm, highly considered, and visually premium.
+
+Please implement the visual redesign in code, preserving the existing core functionality while upgrading the theme, styling, component system, and overall product feel.

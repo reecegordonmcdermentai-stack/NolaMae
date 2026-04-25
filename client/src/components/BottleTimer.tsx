@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Bell, BellOff, Droplets } from "lucide-react";
+import { Bell, BellOff } from "lucide-react";
 import { type Entry } from "@shared/schema";
 
 interface BottleTimerProps {
@@ -8,20 +8,26 @@ interface BottleTimerProps {
 
 type StatusKey = "empty" | "recent" | "soon" | "due";
 
-function getBottleStatus(lastBottleTimestamp: number | null): {
+interface StatusStyle {
   key: StatusKey;
   label: string;
   sublabel: string;
-  gradient: string;
+  pillBg: string;
+  pillBorder: string;
+  pillText: string;
   dotColor: string;
-} {
+}
+
+function getBottleStatus(lastBottleTimestamp: number | null): StatusStyle {
   if (!lastBottleTimestamp) {
     return {
       key: "empty",
       label: "No feeds logged yet",
-      sublabel: "Tap Bottle below to log the first one",
-      gradient: "from-slate-800 to-slate-900",
-      dotColor: "bg-slate-500",
+      sublabel: "Tap Log bottle below to begin",
+      pillBg: "#EDE4D8",
+      pillBorder: "#D8CDC1",
+      pillText: "#514740",
+      dotColor: "#C7B08A",
     };
   }
 
@@ -37,8 +43,10 @@ function getBottleStatus(lastBottleTimestamp: number | null): {
       key: "recent",
       label: "Recently fed",
       sublabel: `Last bottle ${timeStr}`,
-      gradient: "from-emerald-600 via-teal-600 to-cyan-700",
-      dotColor: "bg-emerald-400",
+      pillBg: "#E4EFE6",
+      pillBorder: "#C2D9C5",
+      pillText: "#2D5E40",
+      dotColor: "#5B9E6E",
     };
   }
   if (minutesSince < 180) {
@@ -47,16 +55,20 @@ function getBottleStatus(lastBottleTimestamp: number | null): {
       key: "soon",
       label: "Feed coming up",
       sublabel: `Last bottle ${timeStr} — next likely in ${minsLeft}m`,
-      gradient: "from-amber-500 via-orange-500 to-yellow-600",
-      dotColor: "bg-amber-300",
+      pillBg: "#F3E7C8",
+      pillBorder: "#E0CC96",
+      pillText: "#7A5C2A",
+      dotColor: "#C49A30",
     };
   }
   return {
     key: "due",
     label: "Bottle may be due",
-    sublabel: `Last bottle ${timeStr} — worth checking`,
-    gradient: "from-rose-600 via-pink-600 to-red-700",
-    dotColor: "bg-rose-400",
+    sublabel: `Last bottle ${timeStr}`,
+    pillBg: "#F0E0DA",
+    pillBorder: "#DFC0B5",
+    pillText: "#7A3C30",
+    dotColor: "#B56050",
   };
 }
 
@@ -102,7 +114,7 @@ export default function BottleTimer({ entries }: BottleTimerProps) {
     const msUntil3h = lastBottle + 3 * 60 * 60 * 1000 - Date.now();
     if (msUntil3h <= 0) return;
     const t = setTimeout(() => {
-      new Notification("Baby Track", {
+      new Notification("Nola Moments", {
         body: "It's been 3 hours since the last bottle — might be time for another!",
         icon: "/icon-192.png",
       });
@@ -111,39 +123,41 @@ export default function BottleTimer({ entries }: BottleTimerProps) {
   }, [notifEnabled, lastBottle]);
 
   return (
-    <div className={`rounded-2xl bg-gradient-to-br ${status.gradient} p-4 relative overflow-hidden`}
-      style={{ boxShadow: "0 8px 32px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.3)" }}>
-      <div className="absolute top-0 right-0 w-32 h-32 rounded-full opacity-10 blur-2xl"
-        style={{ background: "radial-gradient(circle, white 0%, transparent 70%)", transform: "translate(20%, -30%)" }} />
-
-      <div className="flex items-center gap-3 relative z-10">
-        <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center flex-shrink-0">
-          <Droplets className="w-5 h-5 text-white" />
+    <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5 flex-1 min-w-0">
+        <div
+          data-testid="text-bottle-status"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[13px] font-medium flex-shrink-0"
+          style={{
+            backgroundColor: status.pillBg,
+            border: `1px solid ${status.pillBorder}`,
+            color: status.pillText,
+          }}
+        >
+          <span
+            className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+            style={{ backgroundColor: status.dotColor }}
+          />
+          {status.label}
         </div>
-
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <div className={`w-2 h-2 rounded-full ${status.dotColor} animate-pulse flex-shrink-0`} />
-            <p data-testid="text-bottle-status" className="font-bold text-base text-white leading-tight">
-              {status.label}
-            </p>
-          </div>
-          <p className="text-xs text-white/70 mt-0.5 leading-relaxed">
-            {status.sublabel}
-          </p>
-        </div>
-
-        {notifSupported && (
-          <button
-            data-testid="button-notifications"
-            onClick={handleNotifToggle}
-            title={notifEnabled ? "Disable 3-hour reminders" : "Enable 3-hour reminders"}
-            className={`p-2 rounded-xl transition-colors flex-shrink-0 ${notifEnabled ? "bg-white/20 text-white" : "bg-white/10 text-white/50 hover:text-white hover:bg-white/20"}`}
-          >
-            {notifEnabled ? <Bell className="w-4 h-4" /> : <BellOff className="w-4 h-4" />}
-          </button>
-        )}
+        <span className="text-xs truncate" style={{ color: "#8A7A72" }}>{status.sublabel}</span>
       </div>
+
+      {notifSupported && (
+        <button
+          data-testid="button-notifications"
+          onClick={handleNotifToggle}
+          title={notifEnabled ? "Disable 3-hour reminders" : "Enable 3-hour reminders"}
+          className="w-8 h-8 rounded-full flex items-center justify-center transition-colors flex-shrink-0"
+          style={{
+            backgroundColor: notifEnabled ? "#EDE4D8" : "transparent",
+            border: `1px solid ${notifEnabled ? "#D8CDC1" : "#E8DDD5"}`,
+            color: notifEnabled ? "#514740" : "#B4A898",
+          }}
+        >
+          {notifEnabled ? <Bell style={{ width: 14, height: 14 }} /> : <BellOff style={{ width: 14, height: 14 }} />}
+        </button>
+      )}
     </div>
   );
 }

@@ -9,24 +9,21 @@ interface DateGroupProps {
 
 export default function DateGroup({ date, entries, onDelete }: DateGroupProps) {
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center gap-3 px-1">
-        <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+    <div className="space-y-2">
+      <div className="flex items-center gap-3">
+        <div className="h-px flex-1" style={{ backgroundColor: "#EDE4D8" }} />
         <h3
           data-testid={`text-date-${date}`}
-          className="text-xs font-bold text-white/35 uppercase tracking-widest flex-shrink-0"
+          className="text-[10px] font-bold uppercase tracking-[0.12em] flex-shrink-0"
+          style={{ color: "#C7B08A" }}
         >
           {date}
         </h3>
-        <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+        <div className="h-px flex-1" style={{ backgroundColor: "#EDE4D8" }} />
       </div>
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         {entries.map((entry) => (
-          <EntryCard
-            key={entry.id}
-            entry={entry}
-            onDelete={onDelete}
-          />
+          <EntryCard key={entry.id} entry={entry} onDelete={onDelete} />
         ))}
       </div>
     </div>

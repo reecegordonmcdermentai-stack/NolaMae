@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Trash2, Clock, User, FileText } from "lucide-react";
+import { Trash2, Clock, User, PenLine } from "lucide-react";
 import { type Entry } from "@shared/schema";
 
 interface EntryCardProps {
@@ -18,50 +18,53 @@ export default function EntryCard({ entry, onDelete }: EntryCardProps) {
     minute: "2-digit",
   });
 
-  const accentColor = isBottle
-    ? "border-l-sky-500 bg-sky-500/8"
+  const cfg = isBottle
+    ? { borderColor: "#B8D0E8", iconBg: "#DCE8F3", iconBorder: "#C5DCF0", iconColor: "#2B5F82", labelColor: "#2B5F82", label: "Bottle" }
     : isNappy
-    ? "border-l-amber-500 bg-amber-500/8"
-    : "border-l-violet-500 bg-violet-500/8";
-
-  const iconColor = isBottle ? "text-sky-400" : isNappy ? "text-amber-400" : "text-violet-400";
-  const iconBg = isBottle ? "bg-sky-500/15" : isNappy ? "bg-amber-500/15" : "bg-violet-500/15";
-  const labelColor = isBottle ? "text-sky-300" : isNappy ? "text-amber-300" : "text-violet-300";
+    ? { borderColor: "#D4B090", iconBg: "#EBC9AD", iconBorder: "#E5C5A0", iconColor: "#7A4A26", labelColor: "#7A4A26", label: "Nappy change" }
+    : { borderColor: "#D4CAEC", iconBg: "#E7E1F0", iconBorder: "#D4CAEC", iconColor: "#5A4478", labelColor: "#5A4478", label: entry.type };
 
   return (
     <div
       data-testid={`entry-${entry.type}-${entry.id}`}
-      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl border-l-[3px] border border-white/5 transition-all duration-200 ${accentColor}`}
+      className="flex items-center gap-3 px-4 py-3 rounded-xl bg-card transition-all duration-150"
+      style={{
+        border: `1px solid ${cfg.borderColor}`,
+        boxShadow: "0 1px 3px rgba(58,49,44,0.06)",
+      }}
     >
-      <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${iconBg}`}>
+      <div
+        className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
+        style={{ backgroundColor: cfg.iconBg, border: `1px solid ${cfg.iconBorder}` }}
+      >
         {isBottle ? (
-          <svg viewBox="0 0 24 24" fill="none" style={{ width: 16, height: 16 }} className={iconColor} stroke="currentColor" strokeWidth={2}>
+          <svg viewBox="0 0 24 24" fill="none" style={{ width: 15, height: 15, color: cfg.iconColor }} stroke="currentColor" strokeWidth={1.8}>
             <path d="M8 3h8M9 3v2a2 2 0 0 0-.5 1.3L8 10v9a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-9l-.5-3.7A2 2 0 0 0 15 5V3" strokeLinecap="round" strokeLinejoin="round" />
             <path d="M8 14h8" strokeLinecap="round" />
           </svg>
         ) : isNappy ? (
-          <svg viewBox="0 0 24 24" fill="none" style={{ width: 16, height: 16 }} className={iconColor} stroke="currentColor" strokeWidth={2}>
+          <svg viewBox="0 0 24 24" fill="none" style={{ width: 15, height: 15, color: cfg.iconColor }} stroke="currentColor" strokeWidth={1.8}>
             <path d="M3 9c0-1.1.9-2 2-2h14a2 2 0 0 1 2 2v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9Z" strokeLinecap="round" strokeLinejoin="round" />
             <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" strokeLinecap="round" />
           </svg>
         ) : (
-          <FileText style={{ width: 16, height: 16 }} className={iconColor} />
+          <PenLine style={{ width: 14, height: 14, color: cfg.iconColor }} />
         )}
       </div>
 
       <div className="flex-1 min-w-0">
-        <p className={`text-sm font-semibold truncate leading-tight ${labelColor}`}>
-          {isBottle ? "Bottle" : isNappy ? "Nappy" : entry.type}
+        <p className="text-[13px] font-semibold truncate" style={{ color: cfg.labelColor }}>
+          {cfg.label}
         </p>
         <div className="flex items-center gap-2.5 mt-0.5">
           <div className="flex items-center gap-1">
-            <Clock className="w-3 h-3 text-white/30" />
-            <span className="text-xs text-white/40">{formattedTime}</span>
+            <Clock style={{ width: 11, height: 11, color: "#B4A898" }} />
+            <span className="text-[11px]" style={{ color: "#B4A898" }}>{formattedTime}</span>
           </div>
           {entry.loggedBy && (
             <div className="flex items-center gap-1">
-              <User className="w-3 h-3 text-white/30" />
-              <span data-testid={`text-logged-by-${entry.id}`} className="text-xs text-white/40">{entry.loggedBy}</span>
+              <User style={{ width: 11, height: 11, color: "#B4A898" }} />
+              <span data-testid={`text-logged-by-${entry.id}`} className="text-[11px]" style={{ color: "#B4A898" }}>{entry.loggedBy}</span>
             </div>
           )}
         </div>
@@ -72,14 +75,16 @@ export default function EntryCard({ entry, onDelete }: EntryCardProps) {
           <button
             data-testid={`button-delete-yes-${entry.id}`}
             onClick={() => onDelete(entry.id)}
-            className="h-7 px-2.5 text-xs font-semibold rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/30 hover:bg-rose-500/30 transition-colors"
+            className="h-7 px-2.5 text-[11px] font-semibold rounded-lg transition-colors"
+            style={{ backgroundColor: "#F0E0DA", border: "1px solid #DFC0B5", color: "#7A3C30" }}
           >
             Remove
           </button>
           <button
             data-testid={`button-delete-no-${entry.id}`}
             onClick={() => setShowConfirm(false)}
-            className="h-7 px-2.5 text-xs font-semibold rounded-lg bg-white/5 text-white/50 border border-white/10 hover:bg-white/10 transition-colors"
+            className="h-7 px-2.5 text-[11px] font-semibold rounded-lg transition-colors"
+            style={{ backgroundColor: "#EDE4D8", border: "1px solid #D8CDC1", color: "#514740" }}
           >
             Cancel
           </button>
@@ -88,10 +93,13 @@ export default function EntryCard({ entry, onDelete }: EntryCardProps) {
         <button
           data-testid={`button-delete-${entry.id}`}
           onClick={() => setShowConfirm(true)}
-          className="p-1.5 rounded-lg text-white/20 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+          className="p-1.5 rounded-lg transition-colors"
+          style={{ color: "#D8CDC1" }}
+          onMouseEnter={e => (e.currentTarget.style.color = "#B56050")}
+          onMouseLeave={e => (e.currentTarget.style.color = "#D8CDC1")}
           aria-label="Delete entry"
         >
-          <Trash2 className="w-3.5 h-3.5" />
+          <Trash2 style={{ width: 14, height: 14 }} />
         </button>
       )}
     </div>
