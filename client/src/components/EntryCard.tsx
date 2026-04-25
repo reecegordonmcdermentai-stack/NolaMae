@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Trash2, Clock, User, FileText } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { type Entry } from "@shared/schema";
 
 interface EntryCardProps {
@@ -14,64 +13,55 @@ export default function EntryCard({ entry, onDelete }: EntryCardProps) {
   const isNappy = entry.type === "nappy";
   const isCustom = !isBottle && !isNappy;
 
-  const time = new Date(entry.timestamp);
-  const formattedTime = time.toLocaleTimeString("en-GB", {
+  const formattedTime = new Date(entry.timestamp).toLocaleTimeString("en-GB", {
     hour: "2-digit",
     minute: "2-digit",
   });
 
-  const colorClasses = isBottle
-    ? "bg-blue-50/50 dark:bg-blue-950/20 border-blue-100 dark:border-blue-900/40"
+  const accentColor = isBottle
+    ? "border-l-sky-500 bg-sky-500/8"
     : isNappy
-    ? "bg-amber-50/50 dark:bg-amber-950/20 border-amber-100 dark:border-amber-900/40"
-    : "bg-violet-50/50 dark:bg-violet-950/20 border-violet-100 dark:border-violet-900/40";
+    ? "border-l-amber-500 bg-amber-500/8"
+    : "border-l-violet-500 bg-violet-500/8";
 
-  const iconBg = isBottle
-    ? "bg-blue-100 dark:bg-blue-900/40"
-    : isNappy
-    ? "bg-amber-100 dark:bg-amber-900/40"
-    : "bg-violet-100 dark:bg-violet-900/40";
-
-  const labelColor = isBottle
-    ? "text-blue-700 dark:text-blue-300"
-    : isNappy
-    ? "text-amber-700 dark:text-amber-300"
-    : "text-violet-700 dark:text-violet-300";
+  const iconColor = isBottle ? "text-sky-400" : isNappy ? "text-amber-400" : "text-violet-400";
+  const iconBg = isBottle ? "bg-sky-500/15" : isNappy ? "bg-amber-500/15" : "bg-violet-500/15";
+  const labelColor = isBottle ? "text-sky-300" : isNappy ? "text-amber-300" : "text-violet-300";
 
   return (
     <div
       data-testid={`entry-${entry.type}-${entry.id}`}
-      className={`flex items-center gap-3 p-3 rounded-xl border transition-all duration-200 ${colorClasses}`}
+      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl border-l-[3px] border border-white/5 transition-all duration-200 ${accentColor}`}
     >
-      <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${iconBg}`}>
+      <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${iconBg}`}>
         {isBottle ? (
-          <svg viewBox="0 0 24 24" fill="none" style={{ width: 18, height: 18 }} className="text-blue-600 dark:text-blue-400" stroke="currentColor" strokeWidth={1.8}>
+          <svg viewBox="0 0 24 24" fill="none" style={{ width: 16, height: 16 }} className={iconColor} stroke="currentColor" strokeWidth={2}>
             <path d="M8 3h8M9 3v2a2 2 0 0 0-.5 1.3L8 10v9a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-9l-.5-3.7A2 2 0 0 0 15 5V3" strokeLinecap="round" strokeLinejoin="round" />
             <path d="M8 14h8" strokeLinecap="round" />
           </svg>
         ) : isNappy ? (
-          <svg viewBox="0 0 24 24" fill="none" style={{ width: 18, height: 18 }} className="text-amber-600 dark:text-amber-400" stroke="currentColor" strokeWidth={1.8}>
+          <svg viewBox="0 0 24 24" fill="none" style={{ width: 16, height: 16 }} className={iconColor} stroke="currentColor" strokeWidth={2}>
             <path d="M3 9c0-1.1.9-2 2-2h14a2 2 0 0 1 2 2v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9Z" strokeLinecap="round" strokeLinejoin="round" />
             <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" strokeLinecap="round" />
           </svg>
         ) : (
-          <FileText style={{ width: 18, height: 18 }} className="text-violet-600 dark:text-violet-400" />
+          <FileText style={{ width: 16, height: 16 }} className={iconColor} />
         )}
       </div>
 
-      <div className="flex flex-col flex-1 min-w-0">
-        <span className={`text-sm font-medium truncate ${labelColor}`}>
+      <div className="flex-1 min-w-0">
+        <p className={`text-sm font-semibold truncate leading-tight ${labelColor}`}>
           {isBottle ? "Bottle" : isNappy ? "Nappy" : entry.type}
-        </span>
-        <div className="flex items-center gap-2 flex-wrap">
+        </p>
+        <div className="flex items-center gap-2.5 mt-0.5">
           <div className="flex items-center gap-1">
-            <Clock className="w-3 h-3 text-muted-foreground" />
-            <span className="text-xs text-muted-foreground">{formattedTime}</span>
+            <Clock className="w-3 h-3 text-white/30" />
+            <span className="text-xs text-white/40">{formattedTime}</span>
           </div>
           {entry.loggedBy && (
             <div className="flex items-center gap-1">
-              <User className="w-3 h-3 text-muted-foreground" />
-              <span data-testid={`text-logged-by-${entry.id}`} className="text-xs text-muted-foreground">{entry.loggedBy}</span>
+              <User className="w-3 h-3 text-white/30" />
+              <span data-testid={`text-logged-by-${entry.id}`} className="text-xs text-white/40">{entry.loggedBy}</span>
             </div>
           )}
         </div>
@@ -79,33 +69,29 @@ export default function EntryCard({ entry, onDelete }: EntryCardProps) {
 
       {showConfirm ? (
         <div className="flex items-center gap-1.5">
-          <Button
+          <button
             data-testid={`button-delete-yes-${entry.id}`}
-            size="sm"
-            variant="destructive"
             onClick={() => onDelete(entry.id)}
-            className="h-7 px-2.5 text-xs"
+            className="h-7 px-2.5 text-xs font-semibold rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/30 hover:bg-rose-500/30 transition-colors"
           >
             Remove
-          </Button>
-          <Button
+          </button>
+          <button
             data-testid={`button-delete-no-${entry.id}`}
-            size="sm"
-            variant="outline"
             onClick={() => setShowConfirm(false)}
-            className="h-7 px-2.5 text-xs"
+            className="h-7 px-2.5 text-xs font-semibold rounded-lg bg-white/5 text-white/50 border border-white/10 hover:bg-white/10 transition-colors"
           >
             Cancel
-          </Button>
+          </button>
         </div>
       ) : (
         <button
           data-testid={`button-delete-${entry.id}`}
           onClick={() => setShowConfirm(true)}
-          className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+          className="p-1.5 rounded-lg text-white/20 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
           aria-label="Delete entry"
         >
-          <Trash2 className="w-4 h-4" />
+          <Trash2 className="w-3.5 h-3.5" />
         </button>
       )}
     </div>

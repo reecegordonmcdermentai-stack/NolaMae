@@ -1,26 +1,27 @@
 import { useState, useEffect } from "react";
-import { Clock, Bell, BellOff } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { Bell, BellOff, Droplets } from "lucide-react";
 import { type Entry } from "@shared/schema";
 
 interface BottleTimerProps {
   entries: Entry[];
 }
 
+type StatusKey = "empty" | "recent" | "soon" | "due";
+
 function getBottleStatus(lastBottleTimestamp: number | null): {
+  key: StatusKey;
   label: string;
   sublabel: string;
-  color: string;
-  bgColor: string;
-  borderColor: string;
+  gradient: string;
+  dotColor: string;
 } {
   if (!lastBottleTimestamp) {
     return {
+      key: "empty",
       label: "No feeds logged yet",
       sublabel: "Tap Bottle below to log the first one",
-      color: "text-muted-foreground",
-      bgColor: "bg-muted/40",
-      borderColor: "border-border",
+      gradient: "from-slate-800 to-slate-900",
+      dotColor: "bg-slate-500",
     };
   }
 
@@ -33,28 +34,29 @@ function getBottleStatus(lastBottleTimestamp: number | null): {
 
   if (minutesSince < 120) {
     return {
+      key: "recent",
       label: "Recently fed",
       sublabel: `Last bottle ${timeStr}`,
-      color: "text-emerald-700 dark:text-emerald-400",
-      bgColor: "bg-emerald-50 dark:bg-emerald-950/30",
-      borderColor: "border-emerald-200 dark:border-emerald-800",
+      gradient: "from-emerald-600 via-teal-600 to-cyan-700",
+      dotColor: "bg-emerald-400",
     };
   }
   if (minutesSince < 180) {
+    const minsLeft = 180 - minutesSince;
     return {
-      label: "Coming up soon",
-      sublabel: `Last bottle ${timeStr} — next feed likely in ${180 - minutesSince}m`,
-      color: "text-amber-700 dark:text-amber-400",
-      bgColor: "bg-amber-50 dark:bg-amber-950/30",
-      borderColor: "border-amber-200 dark:border-amber-800",
+      key: "soon",
+      label: "Feed coming up",
+      sublabel: `Last bottle ${timeStr} — next likely in ${minsLeft}m`,
+      gradient: "from-amber-500 via-orange-500 to-yellow-600",
+      dotColor: "bg-amber-300",
     };
   }
   return {
+    key: "due",
     label: "Bottle may be due",
-    sublabel: `Last bottle ${timeStr}`,
-    color: "text-rose-700 dark:text-rose-400",
-    bgColor: "bg-rose-50 dark:bg-rose-950/30",
-    borderColor: "border-rose-200 dark:border-rose-800",
+    sublabel: `Last bottle ${timeStr} — worth checking`,
+    gradient: "from-rose-600 via-pink-600 to-red-700",
+    dotColor: "bg-rose-400",
   };
 }
 
@@ -84,14 +86,10 @@ export default function BottleTimer({ entries }: BottleTimerProps) {
 
   const bottles = entries.filter(e => e.type === "bottle");
   const lastBottle = bottles.length > 0 ? bottles[0].timestamp : null;
-
   const status = getBottleStatus(lastBottle);
 
   const handleNotifToggle = () => {
-    if (notifEnabled) {
-      setNotifEnabled(false);
-      return;
-    }
+    if (notifEnabled) { setNotifEnabled(false); return; }
     if (notifPermission === "granted") {
       setNotifEnabled(true);
     } else {
@@ -104,7 +102,7 @@ export default function BottleTimer({ entries }: BottleTimerProps) {
     const msUntil3h = lastBottle + 3 * 60 * 60 * 1000 - Date.now();
     if (msUntil3h <= 0) return;
     const t = setTimeout(() => {
-      new Notification("That Time Again", {
+      new Notification("Baby Track", {
         body: "It's been 3 hours since the last bottle — might be time for another!",
         icon: "/icon-192.png",
       });
@@ -113,30 +111,39 @@ export default function BottleTimer({ entries }: BottleTimerProps) {
   }, [notifEnabled, lastBottle]);
 
   return (
-    <Card className={`p-4 border ${status.bgColor} ${status.borderColor} shadow-xs`}>
-      <div className="flex items-start gap-3">
-        <div className={`mt-0.5 w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 ${status.bgColor} border ${status.borderColor}`}>
-          <Clock className={`w-4.5 h-4.5 ${status.color}`} style={{ width: 18, height: 18 }} />
+    <div className={`rounded-2xl bg-gradient-to-br ${status.gradient} p-4 relative overflow-hidden`}
+      style={{ boxShadow: "0 8px 32px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.3)" }}>
+      <div className="absolute top-0 right-0 w-32 h-32 rounded-full opacity-10 blur-2xl"
+        style={{ background: "radial-gradient(circle, white 0%, transparent 70%)", transform: "translate(20%, -30%)" }} />
+
+      <div className="flex items-center gap-3 relative z-10">
+        <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center flex-shrink-0">
+          <Droplets className="w-5 h-5 text-white" />
         </div>
+
         <div className="flex-1 min-w-0">
-          <p data-testid="text-bottle-status" className={`font-semibold text-sm ${status.color}`}>
-            {status.label}
-          </p>
-          <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+          <div className="flex items-center gap-2">
+            <div className={`w-2 h-2 rounded-full ${status.dotColor} animate-pulse flex-shrink-0`} />
+            <p data-testid="text-bottle-status" className="font-bold text-base text-white leading-tight">
+              {status.label}
+            </p>
+          </div>
+          <p className="text-xs text-white/70 mt-0.5 leading-relaxed">
             {status.sublabel}
           </p>
         </div>
+
         {notifSupported && (
           <button
             data-testid="button-notifications"
             onClick={handleNotifToggle}
             title={notifEnabled ? "Disable 3-hour reminders" : "Enable 3-hour reminders"}
-            className={`p-2 rounded-lg transition-colors flex-shrink-0 ${notifEnabled ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/50"}`}
+            className={`p-2 rounded-xl transition-colors flex-shrink-0 ${notifEnabled ? "bg-white/20 text-white" : "bg-white/10 text-white/50 hover:text-white hover:bg-white/20"}`}
           >
             {notifEnabled ? <Bell className="w-4 h-4" /> : <BellOff className="w-4 h-4" />}
           </button>
         )}
       </div>
-    </Card>
+    </div>
   );
 }
