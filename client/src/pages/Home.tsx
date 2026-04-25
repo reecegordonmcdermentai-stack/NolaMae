@@ -10,7 +10,7 @@ import { type Entry } from "@shared/schema";
 import { RefreshCw, LogOut, Info, PenLine, Plus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-const iconPath = "/icon-192.png";
+const iconPath = "/logo.png";
 
 interface HomeProps {
   name: string;

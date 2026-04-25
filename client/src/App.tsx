@@ -4,6 +4,7 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import Landing from "@/pages/Landing";
 import Home from "@/pages/Home";
 import Onboarding from "@/pages/Onboarding";
 import About from "@/pages/About";
@@ -12,10 +13,12 @@ import NotFound from "@/pages/not-found";
 const NAME_KEY = "nolas-tracker-name";
 const CODE_KEY = "nolas-tracker-code";
 
+type Screen = "loading" | "landing" | "onboarding" | "home";
+
 function TrackerApp() {
+  const [screen, setScreen] = useState<Screen>("loading");
   const [name, setName] = useState<string | null>(null);
   const [familyCode, setFamilyCode] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     const storedName = localStorage.getItem(NAME_KEY);
@@ -23,8 +26,10 @@ function TrackerApp() {
     if (storedName && storedCode) {
       setName(storedName);
       setFamilyCode(storedCode);
+      setScreen("home");
+    } else {
+      setScreen("landing");
     }
-    setLoaded(true);
   }, []);
 
   const handleOnboardingComplete = (displayName: string, code: string) => {
@@ -32,6 +37,7 @@ function TrackerApp() {
     localStorage.setItem(CODE_KEY, code);
     setName(displayName);
     setFamilyCode(code);
+    setScreen("home");
   };
 
   const handleLogout = () => {
@@ -39,20 +45,31 @@ function TrackerApp() {
     localStorage.removeItem(CODE_KEY);
     setName(null);
     setFamilyCode(null);
+    setScreen("landing");
   };
 
-  if (!loaded) return null;
+  if (screen === "loading") return null;
 
-  if (!name || !familyCode) {
-    return <Onboarding onComplete={handleOnboardingComplete} />;
+  if (screen === "landing") {
+    return <Landing onBegin={() => setScreen("onboarding")} />;
+  }
+
+  if (screen === "onboarding") {
+    return (
+      <div className="anim-fade-in" style={{ animationDuration: "0.45s" }}>
+        <Onboarding onComplete={handleOnboardingComplete} />
+      </div>
+    );
   }
 
   return (
-    <Home
-      name={name}
-      familyCode={familyCode}
-      onLogout={handleLogout}
-    />
+    <div className="anim-fade-in" style={{ animationDuration: "0.4s" }}>
+      <Home
+        name={name!}
+        familyCode={familyCode!}
+        onLogout={handleLogout}
+      />
+    </div>
   );
 }
 

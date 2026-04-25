@@ -2,117 +2,177 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Warm luxury palette — Nola Moments */
+/* ── Nola Moments — warm luxury palette drawn from brand logo ── */
 :root {
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
   --font-mono: 'IBM Plex Mono', 'Menlo', monospace;
 
-  /* Core palette */
-  --background: 35 30% 95%;          /* Warm Ivory #F7F3EE */
+  /* Core — matched to logo's warm ivory ground */
+  --background: 38 14% 91%;          /* #EEEAE3 — warm ivory */
   --foreground: 22 14% 20%;          /* Espresso #3A312C */
 
-  --card: 36 55% 97%;                /* Soft Milk #FBF8F4 */
+  --card: 36 22% 95%;                /* Soft Milk #F5F1EB */
   --card-foreground: 22 14% 20%;
-  --card-border: 28 18% 82%;         /* Stone */
+  --card-border: 30 16% 84%;         /* Warm Stone */
 
-  --popover: 36 55% 97%;
+  --popover: 36 22% 95%;
   --popover-foreground: 22 14% 20%;
-  --popover-border: 28 18% 82%;
+  --popover-border: 30 16% 84%;
 
-  --border: 28 17% 84%;              /* Soft stone */
-  --input: 34 25% 90%;
+  --border: 30 14% 86%;
+  --input: 34 18% 91%;
 
-  --primary: 22 14% 20%;             /* Espresso as CTA */
-  --primary-foreground: 36 55% 97%;  /* Soft milk on dark */
+  --primary: 22 14% 20%;             /* Espresso for CTAs */
+  --primary-foreground: 36 22% 95%;
 
-  --secondary: 34 30% 90%;           /* Oat */
+  --secondary: 34 20% 89%;           /* Oat */
   --secondary-foreground: 22 14% 28%;
 
-  --muted: 34 25% 92%;
-  --muted-foreground: 23 12% 46%;    /* Warm Graphite lighter */
+  --muted: 34 16% 91%;
+  --muted-foreground: 22 10% 46%;
 
-  --accent: 34 30% 90%;
+  --accent: 34 20% 89%;
   --accent-foreground: 22 14% 20%;
 
-  --destructive: 12 38% 52%;         /* Muted terracotta */
-  --destructive-foreground: 36 55% 97%;
+  --destructive: 12 38% 50%;         /* Muted terracotta */
+  --destructive-foreground: 36 22% 95%;
 
-  --ring: 38 35% 62%;                /* Champagne focus ring */
+  --ring: 38 46% 58%;                /* Champagne gold */
 
-  /* Sidebar unused vars — match background */
-  --sidebar: 35 30% 95%;
+  /* Sidebar (unused — matches bg) */
+  --sidebar: 38 14% 91%;
   --sidebar-foreground: 22 14% 20%;
-  --sidebar-border: 28 18% 82%;
+  --sidebar-border: 30 16% 84%;
   --sidebar-primary: 22 14% 20%;
-  --sidebar-primary-foreground: 36 55% 97%;
-  --sidebar-accent: 34 30% 90%;
+  --sidebar-primary-foreground: 36 22% 95%;
+  --sidebar-accent: 34 20% 89%;
   --sidebar-accent-foreground: 22 14% 20%;
-  --sidebar-ring: 38 35% 62%;
+  --sidebar-ring: 38 46% 58%;
 
-  /* Charts */
-  --chart-1: 209 44% 70%;
-  --chart-2: 28 57% 68%;
-  --chart-3: 265 30% 78%;
-  --chart-4: 113 20% 72%;
-  --chart-5: 38 35% 65%;
+  --chart-1: 110 20% 66%;
+  --chart-2: 30 46% 62%;
+  --chart-3: 280 22% 72%;
+  --chart-4: 38 46% 58%;
+  --chart-5: 350 30% 68%;
 
-  /* Opaque button helpers */
-  --button-outline: rgba(58,49,44,0.12);
-  --badge-outline: rgba(58,49,44,0.08);
-  --opaque-button-border-intensity: 5;
+  --button-outline: rgba(58,49,44,0.10);
+  --badge-outline: rgba(58,49,44,0.07);
+  --opaque-button-border-intensity: 4;
   --elevate-1: rgba(58,49,44,0.03);
   --elevate-2: rgba(58,49,44,0.06);
-
   --radius: 1rem;
 
   /* Warm shadows */
   --shadow-2xs: 0 1px 2px rgba(58,49,44,0.06);
-  --shadow-xs: 0 1px 4px rgba(58,49,44,0.08);
-  --shadow-sm: 0 2px 8px rgba(58,49,44,0.09), 0 1px 2px rgba(58,49,44,0.06);
-  --shadow: 0 4px 14px rgba(58,49,44,0.10), 0 1px 4px rgba(58,49,44,0.07);
-  --shadow-md: 0 6px 20px rgba(58,49,44,0.10), 0 2px 6px rgba(58,49,44,0.07);
-  --shadow-lg: 0 10px 32px rgba(58,49,44,0.12), 0 2px 8px rgba(58,49,44,0.08);
+  --shadow-xs:  0 1px 4px rgba(58,49,44,0.08);
+  --shadow-sm:  0 2px 8px rgba(58,49,44,0.09), 0 1px 2px rgba(58,49,44,0.06);
+  --shadow:     0 4px 14px rgba(58,49,44,0.10), 0 1px 4px rgba(58,49,44,0.07);
+  --shadow-md:  0 6px 20px rgba(58,49,44,0.11), 0 2px 6px rgba(58,49,44,0.07);
+  --shadow-lg:  0 10px 32px rgba(58,49,44,0.12), 0 2px 8px rgba(58,49,44,0.08);
 
-  /* Opaque border derived vars */
   --sidebar-primary-border: hsl(var(--sidebar-primary));
-  --sidebar-accent-border: hsl(var(--sidebar-accent));
-  --primary-border: hsl(var(--primary));
-  --secondary-border: hsl(var(--secondary));
-  --muted-border: hsl(var(--muted));
-  --accent-border: hsl(var(--accent));
-  --destructive-border: hsl(var(--destructive));
+  --sidebar-accent-border:  hsl(var(--sidebar-accent));
+  --primary-border:         hsl(var(--primary));
+  --secondary-border:       hsl(var(--secondary));
+  --muted-border:           hsl(var(--muted));
+  --accent-border:          hsl(var(--accent));
+  --destructive-border:     hsl(var(--destructive));
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
+  * { @apply border-border; }
   body {
     @apply font-sans antialiased bg-background text-foreground;
     -webkit-tap-highlight-color: transparent;
   }
 }
 
+/* ── Animation keyframes ── */
+@keyframes breathe {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50%       { transform: translateY(-10px) scale(1.015); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(26px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes starPulse {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50%       { opacity: 1;   transform: scale(1.15); }
+}
+
+@keyframes shimmerSweep {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+@keyframes softBob {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-4px); }
+}
+
+/* ── Utility classes ── */
 @layer utilities {
-  input[type="search"]::-webkit-search-cancel-button {
-    @apply hidden;
+  input[type="search"]::-webkit-search-cancel-button { @apply hidden; }
+
+  /* Logo float animation */
+  .animate-breathe    { animation: breathe 4.5s ease-in-out infinite; }
+  .animate-star-pulse { animation: starPulse 2.5s ease-in-out infinite; }
+  .animate-bob        { animation: softBob 3s ease-in-out infinite; }
+
+  /* Entrance animations with delay support */
+  .anim-fade-up   { animation: fadeUp 0.65s cubic-bezier(.22,.68,0,1.1) both; }
+  .anim-fade-in   { animation: fadeIn 0.5s ease both; }
+
+  /* Page transition helpers */
+  .page-fade-out  { animation: fadeIn 0.35s ease reverse both; }
+  .page-fade-in   { animation: fadeIn 0.45s ease both; }
+
+  /* Shimmer button */
+  .btn-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(255,255,255,0.10) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmerSweep 2.4s ease-in-out infinite;
   }
 
-  /* Warm card shadow */
-  .card-warm {
-    box-shadow: 0 2px 10px rgba(58,49,44,0.08), 0 0 0 1px rgba(58,49,44,0.06);
-  }
-  .card-warm-sm {
-    box-shadow: 0 1px 4px rgba(58,49,44,0.07), 0 0 0 1px rgba(58,49,44,0.05);
-  }
+  /* Warm card */
+  .card-warm    { box-shadow: 0 2px 10px rgba(58,49,44,0.08), 0 0 0 1px rgba(58,49,44,0.05); }
+  .card-warm-sm { box-shadow: 0 1px 4px  rgba(58,49,44,0.07), 0 0 0 1px rgba(58,49,44,0.04); }
 
-  /* Champagne luxury accent */
-  .text-champagne { color: #C7B08A; }
-  .bg-champagne { background-color: #C7B08A; }
-  .border-champagne { border-color: #C7B08A; }
+  /* Brand palette utils */
+  .bg-logo-ground  { background: linear-gradient(155deg, #F2EDE5 0%, #EAE4DA 55%, #EDEBE4 100%); }
 
-  /* Functional palette helpers */
+  .text-champagne  { color: #C4A268; }
+  .text-espresso   { color: #3A312C; }
+  .text-sage       { color: #7A9472; }
+  .text-apricot    { color: #B07A4A; }
+  .text-lavender-m { color: #7A5A9A; }
+
+  .bg-sage-tint     { background-color: #E6EDE4; }
+  .bg-apricot-tint  { background-color: #FAF0E6; }
+  .bg-lavender-tint { background-color: #EEE8F5; }
+  .bg-champagne-tint{ background-color: #F5EDD8; }
+
+  /* Functional palette */
   .bg-bottle    { background-color: #EEF4FA; }
   .bg-nappy     { background-color: #FAF1E8; }
   .bg-note      { background-color: #F3F0F9; }
@@ -125,21 +185,10 @@
   .text-nappy   { color: #7A4A26; }
   .text-note    { color: #5A4478; }
 
-  .accent-bottle  { color: #3D7FB0; }
-  .accent-nappy   { color: #B87840; }
-  .accent-note    { color: #7C5CA8; }
-
-  /* Serif heading */
   .font-display {
     font-family: 'Instrument Serif', Georgia, serif;
   }
 
-  /* Interaction helpers */
-  .press-sm {
-    transition: transform 150ms ease, opacity 150ms ease;
-  }
-  .press-sm:active {
-    transform: scale(0.97);
-    opacity: 0.9;
-  }
+  .press-sm { transition: transform 150ms ease, opacity 150ms ease; }
+  .press-sm:active { transform: scale(0.97); opacity: 0.9; }
 }
