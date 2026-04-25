@@ -154,9 +154,12 @@ export default function Home({ name, familyCode, onLogout }: HomeProps) {
             <div className="flex items-center gap-2.5">
               <div
                 className="w-8 h-8 rounded-xl overflow-hidden flex-shrink-0"
-                style={{ boxShadow: "0 1px 4px rgba(58,49,44,0.15), 0 0 0 1px rgba(58,49,44,0.08)" }}
+                style={{
+                  background: "#FDFAF6",
+                  boxShadow: "0 1px 4px rgba(58,49,44,0.15), 0 0 0 1px rgba(196,162,104,0.18)",
+                }}
               >
-                <img src={iconPath} alt="Nola Moments" className="w-full h-full object-cover" />
+                <img src={iconPath} alt="Nola Moments" className="w-full h-full object-contain" />
               </div>
             </div>
             <div className="flex items-center gap-0.5">

@@ -8,15 +8,31 @@ export default function About() {
     <div className="min-h-screen bg-background">
       <div className="max-w-[480px] mx-auto px-5 py-6">
 
-        <button
-          data-testid="button-back"
-          onClick={() => setLocation("/")}
-          className="flex items-center gap-2 text-sm transition-colors mb-8"
-          style={{ color: "#C7B08A" }}
-        >
-          <ArrowLeft style={{ width: 16, height: 16 }} />
-          Back to tracker
-        </button>
+        <div className="flex items-center justify-between mb-8">
+          <button
+            data-testid="button-back"
+            onClick={() => setLocation("/")}
+            className="flex items-center gap-2 text-sm transition-colors"
+            style={{ color: "#C7B08A" }}
+          >
+            <ArrowLeft style={{ width: 16, height: 16 }} />
+            Back to tracker
+          </button>
+          <div
+            style={{
+              borderRadius: 12,
+              overflow: "hidden",
+              background: "#FDFAF6",
+              boxShadow: "0 2px 8px rgba(58,49,44,0.10), 0 0 0 1px rgba(196,162,104,0.18)",
+            }}
+          >
+            <img
+              src="/logo.png"
+              alt="Nola Moments"
+              style={{ width: 36, height: 36, objectFit: "contain", display: "block" }}
+            />
+          </div>
+        </div>
 
         <div className="space-y-8">
 

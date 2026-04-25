@@ -132,7 +132,21 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
 
         {/* Compact brand row */}
         <div className="flex items-center gap-3 mb-8 anim-fade-up">
-          <img src="/logo.png" alt="Nola Moments" style={{ width: 44, height: 44, objectFit: "contain" }} />
+          <div
+            style={{
+              borderRadius: 14,
+              overflow: "hidden",
+              flexShrink: 0,
+              background: "#FDFAF6",
+              boxShadow: "0 3px 12px rgba(58,49,44,0.11), 0 1px 4px rgba(58,49,44,0.07), 0 0 0 1px rgba(196,162,104,0.18)",
+            }}
+          >
+            <img
+              src="/logo.png"
+              alt="Nola Moments"
+              style={{ width: 44, height: 44, objectFit: "contain", display: "block" }}
+            />
+          </div>
           <div>
             <h2 style={{ fontFamily: "'Instrument Serif', Georgia, serif", fontSize: 22, color: "#3A312C", fontWeight: 400, lineHeight: 1 }}>
               Nola Moments
