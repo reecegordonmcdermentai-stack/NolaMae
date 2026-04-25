@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Home from "@/pages/Home";
 import Onboarding from "@/pages/Onboarding";
+import About from "@/pages/About";
 import NotFound from "@/pages/not-found";
 
 const NAME_KEY = "nolas-tracker-name";
@@ -58,6 +59,7 @@ function TrackerApp() {
 function Router() {
   return (
     <Switch>
+      <Route path="/about" component={About} />
       <Route path="/" component={TrackerApp} />
       <Route component={NotFound} />
     </Switch>

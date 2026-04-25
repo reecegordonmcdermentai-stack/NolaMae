@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "cuIy-RPgL9ZVmgwDvIFi6"
+uri = "file://client/public/icon-source.png"
+type = "image"
+title = "generated_image"

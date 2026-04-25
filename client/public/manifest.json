@@ -1,6 +1,6 @@
 {
-  "name": "That Time Again",
-  "short_name": "TTA",
+  "name": "Baby Track: Nola Mae Edition",
+  "short_name": "Baby Track",
   "description": "A shared family baby care tracker for feeds and nappy changes.",
   "start_url": "/",
   "display": "standalone",

@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 
+const iconPath = "/icon-192.png";
+
 interface OnboardingProps {
   onComplete: (name: string, familyCode: string) => void;
 }
@@ -41,13 +43,20 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-5">
       <div className="w-full max-w-sm space-y-8">
-        <div className="text-center space-y-2">
-          <div className="text-5xl mb-4">🌸</div>
-          <h1 data-testid="text-app-title" className="text-3xl font-semibold text-foreground tracking-tight">
-            That Time Again
-          </h1>
+        <div className="text-center space-y-3">
+          <div className="flex justify-center mb-2">
+            <div className="w-20 h-20 rounded-3xl overflow-hidden shadow-lg border border-border/50">
+              <img src={iconPath} alt="Baby Track icon" className="w-full h-full object-cover" />
+            </div>
+          </div>
+          <div>
+            <h1 data-testid="text-app-title" className="text-3xl font-bold text-foreground tracking-tight">
+              Baby Track
+            </h1>
+            <p className="text-sm font-medium text-primary mt-0.5">Nola Mae Edition</p>
+          </div>
           <p className="text-muted-foreground text-sm leading-relaxed">
-            A simple tracker for feeds and nappy changes — shared with everyone who's helping out.
+            A simple shared tracker for feeds and nappy changes — visible to everyone who's helping out.
           </p>
         </div>
 
@@ -83,7 +92,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
               className="w-full rounded-xl border border-border bg-card px-4 py-3 text-base font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition uppercase tracking-widest"
             />
             <p className="text-xs text-muted-foreground">
-              Everyone in your family uses the same code. Make one up — or ask whoever set it up.
+              Everyone in your family uses the same code. Make one up or use the one you've been given.
             </p>
           </div>
 

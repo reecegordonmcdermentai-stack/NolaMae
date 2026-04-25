@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import ActionButton from "@/components/ActionButton";
 import TodaySummary from "@/components/TodaySummary";
 import DateGroup from "@/components/DateGroup";
 import BottleTimer from "@/components/BottleTimer";
 import { type Entry } from "@shared/schema";
-import { RefreshCw, LogOut, ChevronDown } from "lucide-react";
+import { RefreshCw, LogOut, Info } from "lucide-react";
+
+const iconPath = "/icon-192.png";
 
 interface HomeProps {
   name: string;
@@ -46,7 +49,7 @@ function getDateKey(timestamp: number): string {
 }
 
 export default function Home({ name, familyCode, onLogout }: HomeProps) {
-  const [showAbout, setShowAbout] = useState(false);
+  const [, setLocation] = useLocation();
 
   const { data: entries = [], isLoading, refetch } = useQuery<Entry[]>({
     queryKey: ["/api/families", familyCode, "entries"],
@@ -98,20 +101,31 @@ export default function Home({ name, familyCode, onLogout }: HomeProps) {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="max-w-[480px] mx-auto px-4 py-6 space-y-5">
+      <div className="max-w-[480px] mx-auto px-4 py-5 space-y-4">
 
-        <header className="flex items-center justify-between">
-          <div>
-            <h1 data-testid="text-app-title" className="text-xl font-semibold text-foreground tracking-tight">
-              That Time Again
+        <header className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl overflow-hidden shadow border border-border/50 flex-shrink-0">
+            <img src={iconPath} alt="Baby Track" className="w-full h-full object-cover" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <h1 data-testid="text-app-title" className="text-lg font-bold text-foreground tracking-tight leading-tight">
+              Baby Track
             </h1>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-xs text-muted-foreground">
               Family <span data-testid="text-family-code" className="font-mono font-semibold text-primary">{familyCode}</span>
               {" · "}
               <span data-testid="text-user-name">{name}</span>
             </p>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5">
+            <button
+              data-testid="button-about"
+              onClick={() => setLocation("/about")}
+              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+              title="About"
+            >
+              <Info className="w-4 h-4" />
+            </button>
             <button
               data-testid="button-refresh"
               onClick={() => refetch()}
@@ -169,39 +183,6 @@ export default function Home({ name, familyCode, onLogout }: HomeProps) {
             <p className="text-xs mt-1 opacity-70">Tap a button above to log the first one</p>
           </div>
         )}
-
-        <div className="border border-border rounded-2xl overflow-hidden">
-          <button
-            data-testid="button-about"
-            onClick={() => setShowAbout(v => !v)}
-            className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-muted/30 transition-colors"
-          >
-            <div>
-              <p className="text-sm font-medium text-foreground">Why this exists</p>
-              <p className="text-xs text-muted-foreground mt-0.5">A note from the developer</p>
-            </div>
-            <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${showAbout ? "rotate-180" : ""}`} />
-          </button>
-
-          {showAbout && (
-            <div data-testid="section-about" className="px-5 pb-5 space-y-3 border-t border-border">
-              <div className="pt-4 space-y-3 text-sm text-muted-foreground leading-relaxed">
-                <p>
-                  My daughter Nola was born in early 2025, and like most new parents, we were immediately overwhelmed — not just by the joy and exhaustion, but by the sheer number of small things to remember. When did she last eat? Who gave the last nappy change? Was it two hours or three?
-                </p>
-                <p>
-                  I built this app on maternity leave as a practical solution to a real problem. Existing baby apps felt cluttered or required account sign-ups just to log a feed. This is something simpler — type a name, share a code, and start logging. Everyone helping out sees the same log instantly.
-                </p>
-                <p>
-                  It's also a piece of portfolio work — a small, polished, full-stack React app built with TypeScript, Express, PostgreSQL, and Drizzle ORM. Mobile-first design, shared state via the server, and browser notifications for the 3-hour reminder.
-                </p>
-                <p className="text-foreground font-medium">
-                  Named for Nola. Built out of necessity, with love.
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
 
         <div className="h-4" />
       </div>
