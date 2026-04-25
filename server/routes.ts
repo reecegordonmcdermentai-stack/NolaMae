@@ -11,8 +11,8 @@ export async function registerRoutes(
   app.post("/api/families/join", async (req, res) => {
     try {
       const { code } = z.object({ code: z.string().min(1).max(20) }).parse(req.body);
-      const family = await storage.getOrCreateFamily(code);
-      res.json(family);
+      const { family, isNew } = await storage.getOrCreateFamily(code);
+      res.json({ family, isNew });
     } catch (err: any) {
       res.status(400).json({ message: err.message });
     }
