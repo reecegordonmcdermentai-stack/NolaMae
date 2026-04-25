@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui/card";
-import EntryCard, { type Entry } from "./EntryCard";
+import EntryCard from "./EntryCard";
+import { type Entry } from "@shared/schema";
 
 interface DateGroupProps {
   date: string;
@@ -9,18 +10,18 @@ interface DateGroupProps {
 
 export default function DateGroup({ date, entries, onDelete }: DateGroupProps) {
   return (
-    <Card className="p-4 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm">
-      <h3 
+    <Card className="p-4 border border-card-border bg-card shadow-xs">
+      <h3
         data-testid={`text-date-${date}`}
-        className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3"
+        className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-3"
       >
         {date}
       </h3>
       <div className="space-y-2">
         {entries.map((entry) => (
-          <EntryCard 
-            key={entry.id} 
-            entry={entry} 
+          <EntryCard
+            key={entry.id}
+            entry={entry}
             onDelete={onDelete}
           />
         ))}

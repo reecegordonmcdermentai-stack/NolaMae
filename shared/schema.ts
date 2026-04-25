@@ -1,18 +1,25 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, bigint, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
+export const families = pgTable("families", {
+  code: varchar("code", { length: 20 }).primaryKey(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const entries = pgTable("entries", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+  familyCode: varchar("family_code", { length: 20 }).notNull(),
+  type: varchar("type", { length: 10 }).notNull(),
+  timestamp: bigint("timestamp", { mode: "number" }).notNull(),
+  loggedBy: varchar("logged_by", { length: 60 }).notNull(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const insertEntrySchema = createInsertSchema(entries).omit({
+  id: true,
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export type InsertEntry = z.infer<typeof insertEntrySchema>;
+export type Entry = typeof entries.$inferSelect;
+export type Family = typeof families.$inferSelect;

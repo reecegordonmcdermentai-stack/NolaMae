@@ -1,12 +1,12 @@
 {
-  "name": "Nola's Tracker",
-  "short_name": "Nola",
-  "description": "Track Nola's bottles and nappies",
+  "name": "That Time Again",
+  "short_name": "TTA",
+  "description": "A shared family baby care tracker for feeds and nappy changes.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#9333ea",
-  "background_color": "#fdf2f8",
+  "theme_color": "#c4738a",
+  "background_color": "#faf9f7",
   "icons": [
     {
       "src": "/icon-192.png",

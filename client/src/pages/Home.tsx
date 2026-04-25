@@ -1,10 +1,18 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
 import ActionButton from "@/components/ActionButton";
 import TodaySummary from "@/components/TodaySummary";
 import DateGroup from "@/components/DateGroup";
-import { type Entry } from "@/components/EntryCard";
+import BottleTimer from "@/components/BottleTimer";
+import { type Entry } from "@shared/schema";
+import { RefreshCw, LogOut, ChevronDown } from "lucide-react";
 
-const STORAGE_KEY = "nolas-tracker-entries";
+interface HomeProps {
+  name: string;
+  familyCode: string;
+  onLogout: () => void;
+}
 
 function formatDateLabel(timestamp: number): string {
   const date = new Date(timestamp);
@@ -37,58 +45,46 @@ function getDateKey(timestamp: number): string {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 }
 
-function isToday(timestamp: number): boolean {
-  const today = new Date();
-  const entryDate = new Date(timestamp);
-  return (
-    today.getDate() === entryDate.getDate() &&
-    today.getMonth() === entryDate.getMonth() &&
-    today.getFullYear() === entryDate.getFullYear()
-  );
-}
+export default function Home({ name, familyCode, onLogout }: HomeProps) {
+  const [showAbout, setShowAbout] = useState(false);
 
-export default function Home() {
-  const [entries, setEntries] = useState<Entry[]>([]);
+  const { data: entries = [], isLoading, refetch } = useQuery<Entry[]>({
+    queryKey: ["/api/families", familyCode, "entries"],
+    queryFn: async () => {
+      const res = await fetch(`/api/families/${familyCode}/entries`);
+      if (!res.ok) throw new Error("Failed to fetch entries");
+      return res.json();
+    },
+    refetchInterval: 30000,
+  });
 
-  useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      try {
-        setEntries(JSON.parse(stored));
-      } catch (e) {
-        console.error("Failed to parse stored entries:", e);
-      }
-    }
-  }, []);
+  const addMutation = useMutation({
+    mutationFn: async (type: "bottle" | "nappy") => {
+      const res = await apiRequest("POST", `/api/families/${familyCode}/entries`, {
+        type,
+        loggedBy: name,
+        timestamp: Date.now(),
+      });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/families", familyCode, "entries"] });
+    },
+  });
 
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-  }, [entries]);
-
-  const addEntry = (type: "bottle" | "nappy") => {
-    const newEntry: Entry = {
-      id: crypto.randomUUID(),
-      type,
-      timestamp: Date.now(),
-    };
-    setEntries((prev) => [newEntry, ...prev]);
-  };
-
-  const deleteEntry = (id: string) => {
-    setEntries((prev) => prev.filter((e) => e.id !== id));
-  };
-
-  const todaysEntries = entries.filter((e) => isToday(e.timestamp));
-  const bottleCount = todaysEntries.filter((e) => e.type === "bottle").length;
-  const nappyCount = todaysEntries.filter((e) => e.type === "nappy").length;
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/entries/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/families", familyCode, "entries"] });
+    },
+  });
 
   const groupedEntries = entries.reduce<Record<string, { label: string; entries: Entry[] }>>((acc, entry) => {
     const dateKey = getDateKey(entry.timestamp);
     if (!acc[dateKey]) {
-      acc[dateKey] = {
-        label: formatDateLabel(entry.timestamp),
-        entries: [],
-      };
+      acc[dateKey] = { label: formatDateLabel(entry.timestamp), entries: [] };
     }
     acc[dateKey].entries.push(entry);
     return acc;
@@ -101,48 +97,113 @@ export default function Home() {
   });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-200 via-purple-100 to-pink-100 dark:from-pink-950 dark:via-purple-950 dark:to-pink-900">
-      <div className="max-w-md mx-auto px-4 py-6 space-y-6">
-        <header className="text-center">
-          <h1 
-            data-testid="text-app-title"
-            className="text-2xl font-bold text-purple-800 dark:text-purple-200"
-          >
-            Nola's Tracker
-          </h1>
-          <p className="text-sm text-purple-600 dark:text-purple-300 mt-1">
-            Tap to log feeding or nappy change
-          </p>
+    <div className="min-h-screen bg-background">
+      <div className="max-w-[480px] mx-auto px-4 py-6 space-y-5">
+
+        <header className="flex items-center justify-between">
+          <div>
+            <h1 data-testid="text-app-title" className="text-xl font-semibold text-foreground tracking-tight">
+              That Time Again
+            </h1>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Family <span data-testid="text-family-code" className="font-mono font-semibold text-primary">{familyCode}</span>
+              {" · "}
+              <span data-testid="text-user-name">{name}</span>
+            </p>
+          </div>
+          <div className="flex items-center gap-1">
+            <button
+              data-testid="button-refresh"
+              onClick={() => refetch()}
+              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+              title="Refresh"
+            >
+              <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
+            </button>
+            <button
+              data-testid="button-logout"
+              onClick={onLogout}
+              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+              title="Leave family"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
         </header>
 
-        <div className="space-y-3">
-          <ActionButton type="bottle" onClick={() => addEntry("bottle")} />
-          <ActionButton type="nappy" onClick={() => addEntry("nappy")} />
+        <BottleTimer entries={entries} />
+
+        <div className="space-y-2.5">
+          <ActionButton
+            type="bottle"
+            onClick={() => addMutation.mutate("bottle")}
+            disabled={addMutation.isPending}
+          />
+          <ActionButton
+            type="nappy"
+            onClick={() => addMutation.mutate("nappy")}
+            disabled={addMutation.isPending}
+          />
         </div>
 
-        <TodaySummary 
-          bottleCount={bottleCount} 
-          nappyCount={nappyCount} 
-          entries={entries}
-        />
+        <TodaySummary entries={entries} />
 
-        {sortedDateKeys.length > 0 ? (
-          <div className="space-y-4">
+        {isLoading ? (
+          <div className="text-center py-8 text-muted-foreground text-sm">
+            Loading entries...
+          </div>
+        ) : sortedDateKeys.length > 0 ? (
+          <div className="space-y-3">
             {sortedDateKeys.map((dateKey) => (
               <DateGroup
                 key={dateKey}
                 date={groupedEntries[dateKey].label}
                 entries={groupedEntries[dateKey].entries}
-                onDelete={deleteEntry}
+                onDelete={(id) => deleteMutation.mutate(id)}
               />
             ))}
           </div>
         ) : (
-          <div className="text-center py-8 text-purple-600 dark:text-purple-300">
-            <p>No entries yet</p>
-            <p className="text-sm mt-1">Tap a button above to start tracking</p>
+          <div className="text-center py-10 text-muted-foreground">
+            <p className="text-sm">No entries yet</p>
+            <p className="text-xs mt-1 opacity-70">Tap a button above to log the first one</p>
           </div>
         )}
+
+        <div className="border border-border rounded-2xl overflow-hidden">
+          <button
+            data-testid="button-about"
+            onClick={() => setShowAbout(v => !v)}
+            className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-muted/30 transition-colors"
+          >
+            <div>
+              <p className="text-sm font-medium text-foreground">Why this exists</p>
+              <p className="text-xs text-muted-foreground mt-0.5">A note from the developer</p>
+            </div>
+            <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${showAbout ? "rotate-180" : ""}`} />
+          </button>
+
+          {showAbout && (
+            <div data-testid="section-about" className="px-5 pb-5 space-y-3 border-t border-border">
+              <div className="pt-4 space-y-3 text-sm text-muted-foreground leading-relaxed">
+                <p>
+                  My daughter Nola was born in early 2025, and like most new parents, we were immediately overwhelmed — not just by the joy and exhaustion, but by the sheer number of small things to remember. When did she last eat? Who gave the last nappy change? Was it two hours or three?
+                </p>
+                <p>
+                  I built this app on maternity leave as a practical solution to a real problem. Existing baby apps felt cluttered or required account sign-ups just to log a feed. This is something simpler — type a name, share a code, and start logging. Everyone helping out sees the same log instantly.
+                </p>
+                <p>
+                  It's also a piece of portfolio work — a small, polished, full-stack React app built with TypeScript, Express, PostgreSQL, and Drizzle ORM. Mobile-first design, shared state via the server, and browser notifications for the 3-hour reminder.
+                </p>
+                <p className="text-foreground font-medium">
+                  Named for Nola. Built out of necessity, with love.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="h-4" />
       </div>
     </div>
   );
