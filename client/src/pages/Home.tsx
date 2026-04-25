@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -7,7 +7,8 @@ import TodaySummary from "@/components/TodaySummary";
 import DateGroup from "@/components/DateGroup";
 import BottleTimer from "@/components/BottleTimer";
 import { type Entry } from "@shared/schema";
-import { RefreshCw, LogOut, Info } from "lucide-react";
+import { RefreshCw, LogOut, Info, PenLine, Plus } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 const iconPath = "/icon-192.png";
 
@@ -50,11 +51,17 @@ function getDateKey(timestamp: number): string {
 
 export default function Home({ name, familyCode, onLogout }: HomeProps) {
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [customText, setCustomText] = useState("");
+  const [showCustom, setShowCustom] = useState(false);
+  const customInputRef = useRef<HTMLInputElement>(null);
+
+  const encodedCode = encodeURIComponent(familyCode);
 
   const { data: entries = [], isLoading, refetch } = useQuery<Entry[]>({
     queryKey: ["/api/families", familyCode, "entries"],
     queryFn: async () => {
-      const res = await fetch(`/api/families/${familyCode}/entries`);
+      const res = await fetch(`/api/families/${encodedCode}/entries`);
       if (!res.ok) throw new Error("Failed to fetch entries");
       return res.json();
     },
@@ -62,8 +69,8 @@ export default function Home({ name, familyCode, onLogout }: HomeProps) {
   });
 
   const addMutation = useMutation({
-    mutationFn: async (type: "bottle" | "nappy") => {
-      const res = await apiRequest("POST", `/api/families/${familyCode}/entries`, {
+    mutationFn: async (type: string) => {
+      const res = await apiRequest("POST", `/api/families/${encodedCode}/entries`, {
         type,
         loggedBy: name,
         timestamp: Date.now(),
@@ -72,6 +79,13 @@ export default function Home({ name, familyCode, onLogout }: HomeProps) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/families", familyCode, "entries"] });
+    },
+    onError: (err: any) => {
+      toast({
+        variant: "destructive",
+        title: "Couldn't log entry",
+        description: err?.message ?? "Please check your connection and try again.",
+      });
     },
   });
 
@@ -82,7 +96,43 @@ export default function Home({ name, familyCode, onLogout }: HomeProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/families", familyCode, "entries"] });
     },
+    onError: () => {
+      toast({
+        variant: "destructive",
+        title: "Couldn't delete entry",
+        description: "Please check your connection and try again.",
+      });
+    },
   });
+
+  const handleCustomSubmit = () => {
+    const text = customText.trim();
+    if (!text) return;
+    addMutation.mutate(text, {
+      onSuccess: () => {
+        setCustomText("");
+        setShowCustom(false);
+      },
+    });
+  };
+
+  const handleCustomKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") handleCustomSubmit();
+    if (e.key === "Escape") {
+      setShowCustom(false);
+      setCustomText("");
+    }
+  };
+
+  const handleToggleCustom = () => {
+    setShowCustom(v => {
+      if (!v) {
+        setTimeout(() => customInputRef.current?.focus(), 50);
+      }
+      return !v;
+    });
+    if (showCustom) setCustomText("");
+  };
 
   const groupedEntries = entries.reduce<Record<string, { label: string; entries: Entry[] }>>((acc, entry) => {
     const dateKey = getDateKey(entry.timestamp);
@@ -158,6 +208,52 @@ export default function Home({ name, familyCode, onLogout }: HomeProps) {
             onClick={() => addMutation.mutate("nappy")}
             disabled={addMutation.isPending}
           />
+
+          <div className="rounded-2xl border border-border bg-card overflow-hidden">
+            <button
+              data-testid="button-toggle-custom"
+              onClick={handleToggleCustom}
+              className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-muted/30 transition-colors"
+            >
+              <div className="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-900/40 border border-violet-200 dark:border-violet-800/50 flex items-center justify-center flex-shrink-0">
+                <PenLine className="w-4 h-4 text-violet-600 dark:text-violet-400" />
+              </div>
+              <div className="flex-1">
+                <span className="text-sm font-semibold text-foreground">Custom note</span>
+                <p className="text-xs text-muted-foreground">Log anything else — medicine, bath, weigh-in…</p>
+              </div>
+              <Plus className={`w-4 h-4 text-muted-foreground transition-transform ${showCustom ? "rotate-45" : ""}`} />
+            </button>
+
+            {showCustom && (
+              <div className="px-4 pb-4 space-y-2 border-t border-border">
+                <div className="pt-3 flex gap-2">
+                  <input
+                    ref={customInputRef}
+                    data-testid="input-custom-note"
+                    type="text"
+                    value={customText}
+                    onChange={e => setCustomText(e.target.value)}
+                    onKeyDown={handleCustomKeyDown}
+                    placeholder="e.g. Medicine, bath time, weighed 4.2kg…"
+                    maxLength={100}
+                    className="flex-1 rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition"
+                  />
+                  <button
+                    data-testid="button-log-custom"
+                    onClick={handleCustomSubmit}
+                    disabled={!customText.trim() || addMutation.isPending}
+                    className="px-4 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-semibold disabled:opacity-40 transition-all active:scale-95 flex-shrink-0"
+                  >
+                    Log
+                  </button>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {customText.length}/100 characters
+                </p>
+              </div>
+            )}
+          </div>
         </div>
 
         <TodaySummary entries={entries} />

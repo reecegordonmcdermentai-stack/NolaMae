@@ -11,7 +11,7 @@ export const families = pgTable("families", {
 export const entries = pgTable("entries", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   familyCode: varchar("family_code", { length: 20 }).notNull(),
-  type: varchar("type", { length: 10 }).notNull(),
+  type: varchar("type", { length: 120 }).notNull(),
   timestamp: bigint("timestamp", { mode: "number" }).notNull(),
   loggedBy: varchar("logged_by", { length: 60 }).notNull(),
 });
